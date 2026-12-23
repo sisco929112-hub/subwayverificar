@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Verificação</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --border: #e2e6ec;
+      --text: #1c2430;
+      --muted: #647084;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --success: #16a34a;
+      --shadow: 0 12px 36px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(37, 99, 235, 0.06), transparent 45%),
+        radial-gradient(circle at 80% 80%, rgba(22, 163, 74, 0.05), transparent 45%),
+        var(--bg);
+      color: var(--text);
+    }
+
+    .card {
+      width: 100%;
+      max-width: 400px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 32px 28px;
+      box-shadow: var(--shadow);
+      text-align: center;
+    }
+
+    .badge {
+      width: 56px;
+      height: 56px;
+      margin: 0 auto 18px;
+      border-radius: 16px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.25s ease, color 0.25s ease, transform 0.25s ease;
+    }
+
+    .badge.verified {
+      background: #dcfce7;
+      color: var(--success);
+      transform: scale(1.05);
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      margin: 0 0 24px;
+      font-size: 0.94rem;
+      line-height: 1.5;
+      color: var(--muted);
+    }
+
+    .check-box {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 16px 18px;
+      background: #f8fafc;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      cursor: pointer;
+      user-select: none;
+      transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+      text-align: left;
+      font: inherit;
+      color: inherit;
+    }
+
+    .check-box:hover:not(.loading):not(.done) {
+      border-color: #b8c4d6;
+      background: #f1f5f9;
+    }
+
+    .check-box:focus-visible {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.16);
+    }
+
+    .check-box.done {
+      border-color: rgba(22, 163, 74, 0.45);
+      background: #f0fdf4;
+      cursor: default;
+    }
+
+    .check-box.loading {
+      cursor: wait;
+      border-color: rgba(37, 99, 235, 0.45);
+    }
+
+    .control {
+      position: relative;
+      width: 28px;
+      height: 28px;
+      flex-shrink: 0;
+      border-radius: 7px;
+      border: 2px solid #94a3b8;
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .check-box.loading .control {
+      border-color: transparent;
+      background: transparent;
+    }
+
+    .check-box.done .control {
+      border-color: var(--success);
+      background: var(--success);
+    }
+
+    .spinner {
+      display: none;
+      width: 24px;
+      height: 24px;
+      border: 3px solid #dbeafe;
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+    }
+
+    .check-box.loading .spinner {
+      display: block;
+    }
+
+    .checkmark {
+      display: none;
+      width: 16px;
+      height: 16px;
+      color: #fff;
+    }
+
+    .check-box.done .checkmark {
+      display: block;
+      animation: pop 0.25s ease-out;
+    }
+
+    .label-text {
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .label-hint {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 400;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .status {
+      margin-top: 18px;
+      min-height: 22px;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .status.success {
+      color: var(--success);
+      font-weight: 600;
+    }
+
+    .progress {
+      margin-top: 12px;
+      height: 4px;
+      width: 100%;
+      border-radius: 999px;
+      background: #e2e8f0;
+      overflow: hidden;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    .progress.show {
+      opacity: 1;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: var(--success);
+      transition: width 1s linear;
+    }
+
+    .fallback-link {
+      display: inline-block;
+      margin-top: 14px;
+      font-size: 0.84rem;
+      color: var(--accent);
+      text-decoration: none;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .fallback-link.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .fallback-link:hover {
+      text-decoration: underline;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    @keyframes pop {
+      0% {
+        transform: scale(0.5);
+        opacity: 0;
+      }
+      100% {
+        transform: scale(1);
+        opacity: 1;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="card" aria-labelledby="page-title">
+    <div class="badge" id="badge" aria-hidden="true">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+        <path d="m9 12 2 2 4-4" />
+      </svg>
+    </div>
+
+    <h1 id="page-title">Verificação</h1>
+    <p class="subtitle">Clique na caixa abaixo para confirmar e seguir para o link de destino.</p>
+
+    <button
+      type="button"
+      class="check-box"
+      id="verifyBtn"
+      role="checkbox"
+      aria-checked="false"
+      aria-live="polite"
+    >
+      <span class="control" aria-hidden="true">
+        <span class="spinner"></span>
+        <svg class="checkmark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="20 6 9 17 4 12" />
+        </svg>
+      </span>
+      <span>
+        <span class="label-text" id="labelText">Não sou um robô</span>
+        <span class="label-hint" id="labelHint">Clique para verificar</span>
+      </span>
+    </button>
+
+    <div class="status" id="status" role="status"></div>
+
+    <div class="progress" id="progress" aria-hidden="true">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <a
+      class="fallback-link"
+      id="fallbackLink"
+      href="https://youtu.be/q3051h0fszo?si=Gp_l9XEt3C9Dve14"
+      rel="noopener noreferrer"
+    >
+      Não redirecionou? Clique aqui para abrir
+    </a>
+  </main>
+
+  <script>
+    const TARGET_URL = "https://youtu.be/q3051h0fszo?si=Gp_l9XEt3C9Dve14";
+
+    const verifyBtn = document.getElementById("verifyBtn");
+    const badge = document.getElementById("badge");
+    const labelText = document.getElementById("labelText");
+    const labelHint = document.getElementById("labelHint");
+    const statusEl = document.getElementById("status");
+    const progress = document.getElementById("progress");
+    const progressBar = document.getElementById("progressBar");
+    const fallbackLink = document.getElementById("fallbackLink");
+
+    let state = "idle";
+
+    function startVerification() {
+      if (state !== "idle") return;
+      state = "loading";
+
+      verifyBtn.classList.add("loading");
+      verifyBtn.setAttribute("disabled", "true");
+      labelText.textContent = "Verificando...";
+      labelHint.textContent = "Aguarde um instante";
+      statusEl.textContent = "Validando...";
+
+      setTimeout(() => {
+        state = "done";
+        verifyBtn.classList.remove("loading");
+        verifyBtn.classList.add("done");
+        verifyBtn.setAttribute("aria-checked", "true");
+        badge.classList.add("verified");
+
+        labelText.textContent = "Verificação concluída";
+        labelHint.textContent = "Redirecionando agora";
+        statusEl.textContent = "Verificado! Abrindo o link...";
+        statusEl.classList.add("success");
+
+        progress.classList.add("show");
+        fallbackLink.classList.add("show");
+
+        requestAnimationFrame(() => {
+          progressBar.style.width = "100%";
+        });
+
+        setTimeout(() => {
+          window.location.href = TARGET_URL;
+        }, 1000);
+      }, 1100);
+    }
+
+    verifyBtn.addEventListener("click", startVerification);
+  </script>
+</body>
+</html>
